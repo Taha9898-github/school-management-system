@@ -8,15 +8,24 @@ export default async function AdminUsersPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">مدیریت کاربران</h2>
+    <div className="space-y-8">
+      {/* Header */}
+      <div>
+        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">مدیریت کاربران سامانه</h2>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-medium">ثبت‌نام، تعیین سطح دسترسی و ویرایش اطلاعات اعضای کادر آموزشی و دانش‌آموزان</p>
       </div>
       
+      {/* Form Component */}
       <UserForm />
       
-      <div className="mt-8">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">لیست کاربران</h3>
+      {/* Table Section */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">لیست کاربران فعال</h3>
+          <span className="text-[10px] bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full text-slate-500 font-bold border border-slate-200/50 dark:border-slate-800/50">
+            {users.length} کاربر ثبت شده
+          </span>
+        </div>
         <UserTable users={users} />
       </div>
     </div>

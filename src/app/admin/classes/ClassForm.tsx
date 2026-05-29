@@ -3,6 +3,13 @@
 import { useState } from 'react';
 import { createClass } from './actions';
 import { useRouter } from 'next/navigation';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { BookOpen } from 'lucide-react';
+import { toast } from 'sonner';
+import { motion } from 'framer-motion';
 
 type Teacher = {
   id: string;
@@ -24,37 +31,62 @@ export function ClassForm({ teachers }: { teachers: Teacher[] }) {
 
     if (result?.error) {
       setError(result.error);
+      toast.error(result.error);
     } else {
       e.currentTarget.reset();
+      toast.success('کلاس جدید با موفقیت ایجاد و ثبت شد.');
       router.refresh();
     }
     setLoading(false);
   };
 
   return (
-    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 mb-8">
-      <h3 className="text-lg font-bold text-gray-900 mb-4">افزودن کلاس جدید</h3>
-      {error && <div className="mb-4 text-sm text-red-500 bg-red-50 p-3 rounded-lg">{error}</div>}
-      <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">نام کلاس</label>
-          <input name="name" required className="w-full rounded-lg border-gray-300 ring-1 ring-inset ring-gray-300 py-2 px-3 text-gray-900 focus:ring-2 focus:ring-blue-600 outline-none" />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">معلم کلاس (اختیاری)</label>
-          <select name="teacherId" className="w-full rounded-lg border-gray-300 ring-1 ring-inset ring-gray-300 py-2.5 px-3 text-gray-900 focus:ring-2 focus:ring-blue-600 bg-white outline-none">
-            <option value="">بدون معلم</option>
-            {teachers.map(t => (
-              <option key={t.id} value={t.id}>{t.user.name}</option>
-            ))}
-          </select>
-        </div>
-        <div className="md:col-span-2 flex justify-end mt-2">
-          <button type="submit" disabled={loading} className="bg-blue-600 text-white px-6 py-2.5 rounded-lg hover:bg-blue-500 transition-colors disabled:opacity-70 font-medium">
-            {loading ? 'در حال ثبت...' : 'ثبت کلاس'}
-          </button>
-        </div>
-      </form>
-    </div>
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3 }}
+    >
+      <Card className="mb-8 border border-slate-200/80 dark:border-slate-800/80 shadow-premium">
+        <CardContent className="p-6">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2 bg-violet-500/10 text-violet-600 dark:text-violet-400 rounded-xl">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">ثبت کلاس جدید</h3>
+          </div>
+
+          {error && (
+            <div className="mb-4 text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/20 p-3.5 rounded-xl border border-red-100 dark:border-red-900/30 text-center">
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <Input 
+              name="name" 
+              required 
+              label="نام کلاس آموزشی" 
+              placeholder="مثال: ریاضی دهم، ادبیات یازدهم" 
+            />
+
+            <Select 
+              name="teacherId" 
+              label="دبیر مربوطه"
+            >
+              <option value="">بدون دبیر (انتخاب بعداً)</option>
+              {teachers.map(t => (
+                <option key={t.id} value={t.id}>{t.user.name}</option>
+              ))}
+            </Select>
+
+            <div className="md:col-span-2 flex justify-end mt-2">
+              <Button type="submit" isLoading={loading} className="px-6 h-11 text-xs font-bold rounded-xl">
+                {loading ? 'در حال ثبت...' : 'ثبت و ایجاد کلاس آموزشی'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }

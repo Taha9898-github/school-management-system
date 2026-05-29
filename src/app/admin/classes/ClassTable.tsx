@@ -2,8 +2,17 @@
 
 import { useTransition } from 'react';
 import { deleteClass } from './actions';
-import { Trash2 } from 'lucide-react';
+import { Trash2, Users, School, BookOpen } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { 
+  Table, 
+  TableHeader, 
+  TableBody, 
+  TableRow, 
+  TableHead, 
+  TableCell 
+} from '@/components/ui/table';
+import { toast } from 'sonner';
 
 type ClassItem = {
   id: string;
@@ -17,54 +26,80 @@ export function ClassTable({ classes }: { classes: ClassItem[] }) {
   const router = useRouter();
 
   const handleDelete = (id: string) => {
-    if (confirm('آیا از حذف این کلاس اطمینان دارید؟ تمامی اطلاعات مرتبط حذف خواهند شد.')) {
+    if (confirm('آیا از حذف این کلاس اطمینان دارید؟ تمام نمرات و ثبت‌نام‌های مرتبط حذف خواهند شد.')) {
       startTransition(async () => {
-        await deleteClass(id);
-        router.refresh();
+        try {
+          const res = await deleteClass(id);
+          if (res?.error) {
+            toast.error(res.error);
+          } else {
+            toast.success('کلاس آموزشی با موفقیت از سیستم حذف گردید.');
+            router.refresh();
+          }
+        } catch (err) {
+          toast.error('خطایی در هنگام حذف رخ داد.');
+        }
       });
     }
   };
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-right text-sm text-gray-500">
-          <thead className="text-xs text-gray-700 bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th scope="col" className="px-6 py-4 font-bold">نام کلاس</th>
-              <th scope="col" className="px-6 py-4 font-bold">معلم</th>
-              <th scope="col" className="px-6 py-4 font-bold">تعداد دانش‌آموزان</th>
-              <th scope="col" className="px-6 py-4 font-bold text-center">عملیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            {classes.map((cls) => (
-              <tr key={cls.id} className="bg-white border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4 font-medium text-gray-900 whitespace-nowrap">{cls.name}</td>
-                <td className="px-6 py-4">{cls.teacher?.user.name || <span className="text-gray-400">بدون معلم</span>}</td>
-                <td className="px-6 py-4">{cls._count.enrollments} نفر</td>
-                <td className="px-6 py-4 text-center">
-                  <button
-                    onClick={() => handleDelete(cls.id)}
-                    disabled={isPending}
-                    className="text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 p-2 rounded-lg transition-colors disabled:opacity-50"
-                    title="حذف"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {classes.length === 0 && (
-              <tr>
-                <td colSpan={4} className="px-6 py-8 text-center text-gray-500">
-                  هیچ کلاسی یافت نشد.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>نام کلاس درس</TableHead>
+          <TableHead>دبیر کلاس</TableHead>
+          <TableHead>تعداد دانش‌آموزان</TableHead>
+          <TableHead className="text-center">عملیات</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {classes.map((cls) => (
+          <TableRow key={cls.id}>
+            <TableCell className="font-semibold text-slate-800 dark:text-slate-200">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-slate-50 dark:bg-slate-800 flex items-center justify-center text-slate-400 font-semibold border border-slate-100 dark:border-slate-800/80">
+                  <BookOpen className="w-4 h-4 text-violet-500" />
+                </div>
+                <span>{cls.name}</span>
+              </div>
+            </TableCell>
+            <TableCell className="text-slate-600 dark:text-slate-400 font-medium">
+              {cls.teacher?.user.name ? (
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border border-indigo-500/20 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                  <School className="w-3.5 h-3.5" />
+                  {cls.teacher.user.name}
+                </span>
+              ) : (
+                <span className="text-xs text-slate-400 dark:text-slate-500 italic">تعیین نشده</span>
+              )}
+            </TableCell>
+            <TableCell className="text-slate-600 dark:text-slate-400 font-semibold">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 rounded-full text-xs">
+                <Users className="w-3.5 h-3.5" />
+                {cls._count.enrollments} نفر
+              </span>
+            </TableCell>
+            <TableCell className="text-center">
+              <button
+                onClick={() => handleDelete(cls.id)}
+                disabled={isPending}
+                className="inline-flex items-center justify-center text-red-500 hover:text-white hover:bg-red-500 border border-red-500/20 p-2 rounded-xl transition-all duration-200 disabled:opacity-50 active:scale-95"
+                title="حذف کلاس"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </TableCell>
+          </TableRow>
+        ))}
+        {classes.length === 0 && (
+          <TableRow>
+            <TableCell colSpan={4} className="py-12 text-center text-slate-400 dark:text-slate-500 font-medium">
+              هیچ کلاسی یافت نشد.
+            </TableCell>
+          </TableRow>
+        )}
+      </TableBody>
+    </Table>
   );
 }

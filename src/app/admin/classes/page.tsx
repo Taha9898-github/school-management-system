@@ -25,15 +25,24 @@ export default async function AdminClassesPage() {
   ]);
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <h2 className="text-2xl font-bold text-gray-900">مدیریت کلاس‌ها</h2>
+    <div className="space-y-8">
+      {/* Header */}
+      <div>
+        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">مدیریت کلاس‌های درس</h2>
+        <p className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-medium">تعریف دوره‌های آموزشی، تخصیص معلمان به کلاس‌ها و نظارت بر ثبت‌نام دانش‌آموزان</p>
       </div>
       
+      {/* Class Form Component */}
       <ClassForm teachers={teachers} />
       
-      <div className="mt-8">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">لیست کلاس‌ها</h3>
+      {/* Table Section */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">لیست کلاس‌های فعال</h3>
+          <span className="text-[10px] bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-full text-slate-500 font-bold border border-slate-200/50 dark:border-slate-800/50">
+            {classes.length} کلاس تعریف شده
+          </span>
+        </div>
         <ClassTable classes={classes} />
       </div>
     </div>

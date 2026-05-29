@@ -2,6 +2,11 @@
 
 import { useState } from 'react';
 import { addGrade } from './actions';
+import { Input } from '@/components/ui/input';
+import { Select } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import { motion } from 'framer-motion';
 
 export function GradeForm({ 
   studentProfileId, 
@@ -33,39 +38,60 @@ export function GradeForm({
 
     if (result?.error) {
       setError(result.error);
+      toast.error(result.error);
       setLoading(false);
     } else {
+      toast.success('نمره دانش‌آموز با موفقیت ثبت گردید.');
       setLoading(false);
       onClose();
     }
   };
 
   return (
-    <div className="bg-gray-50 p-4 rounded-lg border border-gray-200 mt-4">
-      <h4 className="font-bold text-gray-800 mb-3 text-sm">ثبت نمره جدید</h4>
-      {error && <div className="text-red-500 text-xs mb-2">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-3">
-        <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">درس</label>
-          <select name="subjectId" className="w-full text-sm rounded border-gray-300 ring-1 ring-inset ring-gray-300 py-1.5 px-2 bg-white outline-none" required>
-            {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-          </select>
+    <motion.div
+      initial={{ opacity: 0, height: 0 }}
+      animate={{ opacity: 1, height: 'auto' }}
+      exit={{ opacity: 0, height: 0 }}
+      className="bg-slate-50 dark:bg-slate-900/50 p-5 rounded-2xl border border-slate-200/50 dark:border-slate-800/50 mt-4 space-y-4"
+    >
+      <h4 className="font-bold text-slate-800 dark:text-slate-200 text-xs">ثبت نمره جدید برای درس</h4>
+      {error && (
+        <div className="text-red-500 text-[10px] bg-red-50 dark:bg-red-950/20 p-2 rounded-lg text-center font-bold">
+          {error}
         </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">نمره (۰ تا ۲۰)</label>
-          <input type="number" step="0.25" name="score" required className="w-full text-sm rounded border-gray-300 ring-1 ring-inset ring-gray-300 py-1.5 px-2 outline-none" />
-        </div>
-        <div>
-          <label className="block text-xs font-medium text-gray-700 mb-1">توضیحات (اختیاری)</label>
-          <input type="text" name="comment" className="w-full text-sm rounded border-gray-300 ring-1 ring-inset ring-gray-300 py-1.5 px-2 outline-none" />
-        </div>
-        <div className="flex justify-end gap-2 mt-2">
-          <button type="button" onClick={onClose} className="px-3 py-1.5 text-xs text-gray-600 bg-white border border-gray-300 rounded hover:bg-gray-50">انصراف</button>
-          <button type="submit" disabled={loading} className="px-3 py-1.5 text-xs text-white bg-blue-600 rounded hover:bg-blue-500 disabled:opacity-70">
-            {loading ? 'در حال ثبت...' : 'ثبت'}
-          </button>
+      )}
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Select 
+          name="subjectId" 
+          label="درس مربوطه"
+          required
+        >
+          {subjects.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
+        </Select>
+
+        <Input 
+          type="number" 
+          step="0.25" 
+          name="score" 
+          required 
+          label="نمره (۰ تا ۲۰)" 
+          placeholder="مثال: ۱۸.۵" 
+        />
+
+        <Input 
+          type="text" 
+          name="comment" 
+          label="توضیحات (اختیاری)" 
+          placeholder="توضیحات معلم..." 
+        />
+
+        <div className="flex justify-end gap-2.5 pt-2">
+          <Button type="button" variant="outline" size="sm" onClick={onClose}>انصراف</Button>
+          <Button type="submit" size="sm" isLoading={loading}>
+            {loading ? 'در حال ثبت...' : 'ثبت نمره'}
+          </Button>
         </div>
       </form>
-    </div>
+    </motion.div>
   );
 }
